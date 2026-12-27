@@ -35,9 +35,18 @@ jobs:
         with:
           # gitleaks precisa do histórico para varrer commits, não só o working tree.
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      # A gitleaks-action exige licença paga/cadastrada em repositório de organização; o
+      # binário (MIT) é o mesmo scanner e não pede. Varre o histórico inteiro.
+      # --redact: o log deste repositório é público.
+      - name: gitleaks
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfLo /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --verbose .
 
   deps-frontend:
     name: Deps frontend (npm audit)
@@ -72,7 +81,22 @@ jobs:
       # `ECKey -> CryptographyECKey` e a verificação ES256 do JWT nunca passa pelo ecdsa.
       # (Verificado: `from jose.backends import ECKey` → jose.backends.cryptography_backend.)
       # Revisar se algum dia o python-jose sair, ou o backend cryptography deixar de existir.
-      - run: pip-audit -r backend/requirements.txt --ignore-vuln PYSEC-2026-1325
+      #
+      # As duas abaixo (2026-12-27) também SEM VERSÃO DE FIX (python-jose 3.5.0 e
+      # pillow 13.0.0 são as últimas). Tirar o ignore assim que sair versão corrigida.
+      #
+      # PYSEC-2026-4298 (python-jose): confusão de algoritmo (chave pública DER usada como
+      # segredo HS256) quando `algorithms` não é restrito. Não explorável aqui: o único
+      # `jwt.decode` (app/core/auth.py) fixa ["RS256", "ES256"], e token HS256 é validado
+      # pelo Auth server do Supabase, sem passar pelo python-jose.
+      #
+      # CVE-2026-137940 (pillow): só derruba o processo via divisão/módulo do ImageMath.
+      # O backend não usa ImageMath.
+      - run: >-
+          pip-audit -r backend/requirements.txt
+          --ignore-vuln PYSEC-2026-1325
+          --ignore-vuln PYSEC-2026-4298
+          --ignore-vuln CVE-2026-137940
 
   build:
     name: Build + type-check (frontend)
@@ -127,4 +151,6 @@ jobs:
       - name: semgrep
         run: semgrep --config auto --error --skip-unknown-extensions .
       - name: bandit
+        # Roda mesmo quando o semgrep acha algo (antes era pulado).
+        if: success() || failure()
         run: bandit -r backend/app -ll

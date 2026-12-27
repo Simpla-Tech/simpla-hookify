@@ -14,6 +14,12 @@ import requests
 from app.services.thumbnail_cache import CachedThumb
 
 
+# Sem backend/.env (caso do CI) a funcao devolve False antes de chamar o Storage.
+@patch.multiple(
+    "app.services.thumbnail_cache",
+    SUPABASE_URL="https://example.supabase.co",
+    SUPABASE_SERVICE_ROLE_KEY="dummy-key",
+)
 class TestStorageThumbExists(unittest.TestCase):
     def test_returns_true_when_storage_confirms_object(self) -> None:
         from app.services.thumbnail_cache import storage_thumb_exists

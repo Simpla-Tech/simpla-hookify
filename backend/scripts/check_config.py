@@ -18,8 +18,8 @@ def check_backend_config():
         print("❌ Arquivo backend/.env não encontrado!")
         print("💡 Crie o arquivo backend/.env com:")
         print("""
-FACEBOOK_CLIENT_ID=1013320407465551
-FACEBOOK_CLIENT_SECRET=aff296e102fc1692b97c6c859f314963
+FACEBOOK_CLIENT_ID=<id do app no Meta>
+FACEBOOK_CLIENT_SECRET=<chave secreta do app no Meta>
 FACEBOOK_TOKEN_URL=https://graph.facebook.com/v24.0/oauth/access_token
 """)
         return False
