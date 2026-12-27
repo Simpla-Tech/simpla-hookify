@@ -8,3 +8,12 @@
 1dea974d754789834d6985c7afe86eba3816d721:start_backend.py:jwt:20
 1dea974d754789834d6985c7afe86eba3816d721:run_backend.py:jwt:16
 25c602fca95b044f5ff4d78ef532cd806422f308:.streamlit/secrets.toml:jwt:3
+
+# Chave secreta do app no Meta, redefinida em 2026-12-27 (a do histórico não vale mais).
+1dea974d754789834d6985c7afe86eba3816d721:backend/scripts/check_config.py:facebook-secret:22
+ba8f5ada0f33d6c0ec9528fbf6a69b0060593c2e:tools/fb_connect.py:generic-api-key:16
+56518cf7996a7f68af9dc2aa90b5f31a247d5da6:tools/fb_connect.py:generic-api-key:16
+d25625958f1d5eaab3105840aea17980b9442277:tools/login.py:generic-api-key:15
+
+# Chave da AssemblyAI, trocada e apagada no painel em 2026-12-27.
+ed8709212136d1995954bde72477943756a65ae8:.env:generic-api-key:2
