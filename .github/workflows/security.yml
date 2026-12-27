@@ -119,6 +119,8 @@ jobs:
       - name: next build
         run: npm run build
         env:
+          # O build estoura o heap padrão do Node (~2 GB): foi o que derrubou o job no original.
+          NODE_OPTIONS: --max-old-space-size=4096
           NEXT_PUBLIC_API_BASE_URL: https://api.example.invalid
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY: dummy-key-for-ci
