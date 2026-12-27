@@ -533,7 +533,7 @@ export const SheetSyncJobProgressSchema = z.object({
   status: z.enum(["processing", "persisting", "completed", "failed", "cancelled"]),
   progress: z.number(),
   message: z.string(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
   stats: z.object({
     rows_read: z.number().optional(),
     rows_processed: z.number().optional(),
@@ -1060,7 +1060,7 @@ export const AdsSearchResponseSchema = z.object({
 })
 
 export const AdCreativeDetailResponseSchema = z.object({
-  creative: z.record(z.any()),
+  creative: z.record(z.string(), z.any()),
   body: z.string().nullable().optional(),
   title: z.string().nullable().optional(),
   call_to_action: z.string().nullable().optional(),

@@ -27,7 +27,10 @@ class TestSheetChainOwnerContext(unittest.TestCase):
         concluido pelo poll de um CONVIDADO), a cadeia de planilha RODA — em
         contexto de dono: user_jwt=None (=> service role) + silo do dono. O JWT
         em maos pode ser o do ator e nunca deve chegar a cadeia."""
-        with mock.patch("app.services.job_processor.get_job_tracker") as get_tracker:
+        # use_service_role cria o cliente Supabase no __init__: sem .env (CI) estoura.
+        with mock.patch("app.services.job_processor.get_supabase_service"), mock.patch(
+            "app.services.job_processor.get_job_tracker"
+        ) as get_tracker:
             get_tracker.return_value = mock.Mock()
             processor = JobProcessor(
                 "jwt-do-convidado", "owner-1", "token", use_service_role=True
