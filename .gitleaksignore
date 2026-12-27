@@ -26,3 +26,9 @@ ba8f5ada0f33d6c0ec9528fbf6a69b0060593c2e:.streamlit/secrets.toml:jwt:3
 # Chaves de contas de serviço do Google, apagadas/revogadas no console em 2026-12-27.
 5d27ebe446825fece89a18c737aaba3bc4892ae7:.streamlit/secrets.toml:private-key:9
 d25625958f1d5eaab3105840aea17980b9442277:hookify_gcvapi.json:private-key:5
+
+# Tokens de acesso do Meta de 2024, conferidos como inválidos no depurador de tokens em 2026-12-27.
+fa33ce843f5c5e0e05c7858cfdd565cd2fd33f29:.env:generic-api-key:1
+ed8709212136d1995954bde72477943756a65ae8:.env:generic-api-key:1
+fa33ce843f5c5e0e05c7858cfdd565cd2fd33f29:app/main.py:generic-api-key:6
+fa33ce843f5c5e0e05c7858cfdd565cd2fd33f29:app/test.py:generic-api-key:61
