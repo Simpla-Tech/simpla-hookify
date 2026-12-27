@@ -1,0 +1,10 @@
+# Achados conferidos um a um que NÃO são segredo. Não adicionar chave de verdade aqui
+# sem antes revogá-la: o ignore só esconde o alerta, não invalida a chave.
+
+# Alfabeto usado para gerar o token de compartilhamento, não um token.
+64c8112d362451a97a1a01950bb954c15ea97d5e:backend/app/routes/shares.py:generic-api-key:48
+
+# Chave `anon` do Supabase: pública por desenho (vai embutida no frontend).
+1dea974d754789834d6985c7afe86eba3816d721:start_backend.py:jwt:20
+1dea974d754789834d6985c7afe86eba3816d721:run_backend.py:jwt:16
+25c602fca95b044f5ff4d78ef532cd806422f308:.streamlit/secrets.toml:jwt:3
