@@ -17,3 +17,12 @@ d25625958f1d5eaab3105840aea17980b9442277:tools/login.py:generic-api-key:15
 
 # Chave da AssemblyAI, trocada e apagada no painel em 2026-12-27.
 ed8709212136d1995954bde72477943756a65ae8:.env:generic-api-key:2
+
+# Chaves `service_role` de um projeto Supabase antigo que não existe mais (conferido em 2026-12-27).
+5d27ebe446825fece89a18c737aaba3bc4892ae7:.streamlit/secrets.toml:jwt:3
+ba8f5ada0f33d6c0ec9528fbf6a69b0060593c2e:.streamlit/secrets.toml:jwt:3
+56518cf7996a7f68af9dc2aa90b5f31a247d5da6:.streamlit/secrets.toml:jwt:3
+
+# Chaves de contas de serviço do Google, apagadas/revogadas no console em 2026-12-27.
+5d27ebe446825fece89a18c737aaba3bc4892ae7:.streamlit/secrets.toml:private-key:9
+d25625958f1d5eaab3105840aea17980b9442277:hookify_gcvapi.json:private-key:5
