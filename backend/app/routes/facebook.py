@@ -1267,24 +1267,43 @@ def _filter_entities_belonging_to_user(*, user_jwt: Optional[str], user_id: str,
     """
     Retorna apenas os ids (adset_id/campaign_id) da lista que pertencem ao usuário — via tabela ads.
     Preserva a ordem de entrada e deduplica. Chunks de 200 (limite de URL do PostgREST).
-    """
-    from app.core.supabase_client import get_supabase_for_user
 
+    PAGINA AS LINHAS, e nao so os ids. A tabela ads tem uma linha por ANUNCIO, entao
+    23 campanhas podem virar milhares de linhas — o PostgREST devolvia as primeiras
+    1000 em silencio e as campanhas que ficavam fora do corte voltavam "Não encontrado
+    nos dados deste pack." no orcamento/status em lote (a edicao individual usa
+    .limit(1) e nao sofria). Mesmo remedio de pack_access._membership_hits: order()
+    estabiliza as paginas e a saida antecipada para quando o lote inteiro ja apareceu.
+    """
     column = {"adset": "adset_id", "campaign": "campaign_id"}.get(entity_type)
     if not column:
         return []
+    page = 1000  # teto de linhas por resposta do PostgREST
     sb = _sb_for(user_jwt)
     valid: set = set()
     unique_ids = [i for i in dict.fromkeys(ids)]
     for i in range(0, len(unique_ids), 200):
         chunk = unique_ids[i : i + 200]
-        res = with_postgrest_retry(
-            f"filter_entities[{column}:{len(chunk)}]",
-            lambda c=chunk: sb.table("ads").select(column).eq("user_id", user_id).in_(column, c).execute(),
-        )
-        for row in (res.data or []):
-            if row.get(column):
-                valid.add(str(row[column]))
+        target = set(chunk)
+        offset = 0
+        while True:
+            res = with_postgrest_retry(
+                f"filter_entities[{column}:{len(chunk)}@{offset}]",
+                lambda c=chunk, o=offset: sb.table("ads")
+                .select(column)
+                .eq("user_id", user_id)
+                .in_(column, c)
+                .order(column)
+                .range(o, o + page - 1)
+                .execute(),
+            )
+            rows = res.data or []
+            for row in rows:
+                if row.get(column):
+                    valid.add(str(row[column]))
+            if len(rows) < page or target.issubset(valid):
+                break
+            offset += page
     return [eid for eid in unique_ids if eid in valid]
 
 
